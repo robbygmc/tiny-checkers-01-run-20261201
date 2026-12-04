@@ -2,7 +2,6 @@ import json,os,urllib.request as U;F=2**64-1;NA=0xFEFEFEFEFEFEFEFE;NH=0x7F7F7F7F
 MT=10**5;CAP=6000;ADV=[0,3,6,10,16,24,36,0];CB=[0,1,2,3,3,2,1,0];VM=[ADV[s//8]+CB[s%8] for s in range(64)]
 def TK_(v):return [[sum(v[c*8+i] for i in range(8) if x>>i&1) for x in range(256)] for c in range(8)]
 TM=TK_(VM);TW=TK_([VM[s^56] for s in range(64)]);RUNB=[sum(1<<(r2*8+f2) for r2 in range(s//8+1,8) for f2 in range(8) if abs(f2-s%8)<=r2-s//8 and (r2+f2)%2==0) for s in range(64)];DR=[(7,NA),(9,NH),(-7,NH),(-9,NA)];X=0x3F3F3F3F3F3F3F3F;Y=X<<2&F;RM={7:X,9:Y,-7:Y,-9:X};TT={};nodes=0
-def sh(b,s,m):return ((b&m)<<s)&F if s>0 else (b&m)>>-s
 def J(sq,king,occ,opp,side,path,cap,out):
  f=0
  for s,m in DR if king else (DR[:2] if not side else DR[2:]):
