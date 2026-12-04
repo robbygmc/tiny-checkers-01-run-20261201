@@ -1,7 +1,7 @@
 import json,os,urllib.request as U;F=2**64-1;NA=0xFEFEFEFEFEFEFEFE;NH=0x7F7F7F7F7F7F7F7F
-MT=10**5;CAP=7000;VM=[s//8*5+(s//8)**2//3+min(s%8,7-s%8) for s in range(64)]
+MT=10**5;CAP=6000;ADV=[0,3,6,10,16,24,36,0];CB=[0,1,2,3,3,2,1,0];VM=[ADV[s//8]+CB[s%8] for s in range(64)]
 def TK_(v):return [[sum(v[c*8+i] for i in range(8) if x>>i&1) for x in range(256)] for c in range(8)]
-TM=TK_(VM);TW=TK_([VM[s^56] for s in range(64)]);DR=[(7,NA),(9,NH),(-7,NH),(-9,NA)];X=0x3F3F3F3F3F3F3F3F;Y=X<<2&F;RM={7:X,9:Y,-7:Y,-9:X};TT={};nodes=0
+TM=TK_(VM);TW=TK_([VM[s^56] for s in range(64)]);RUNB=[sum(1<<(r2*8+f2) for r2 in range(s//8+1,8) for f2 in range(8) if abs(f2-s%8)<=r2-s//8 and (r2+f2)%2==0) for s in range(64)];DR=[(7,NA),(9,NH),(-7,NH),(-9,NA)];X=0x3F3F3F3F3F3F3F3F;Y=X<<2&F;RM={7:X,9:Y,-7:Y,-9:X};TT={};nodes=0
 def sh(b,s,m):return ((b&m)<<s)&F if s>0 else (b&m)>>-s
 def J(sq,king,occ,opp,side,path,cap,out):
  f=0
@@ -37,10 +37,12 @@ def A(bm,bk,wm,wk,side,mv):
 def PS(T,b):return sum(T[c][b>>8*c&255] for c in range(8))
 def EV(bm,bk,wm,wk,side):
  mt=100*(bm.bit_count()-wm.bit_count())+300*(bk.bit_count()-wk.bit_count());s=mt*13//12+PS(TM,bm)-PS(TW,wm)
- emp=~(bm|bk|wm|wk)&F;mb=mw=0
- for s,m in DR:
-  mb|=sh(bk|bm if s>0 else bk,s,m)&emp;mw|=sh(wk|wm if s<0 else wk,s,m)&emp
- s+=2*(mb.bit_count()-mw.bit_count())
+ bom=int.from_bytes((bm|bk).to_bytes(8,'little'),'big')
+ for t,sg,opp,off in ((bm,1,wm|wk,0),(wm,-1,bom,56)):
+  while t:
+   b=t&-t;sq=b.bit_length()-1;t^=b
+   if not opp&RUNB[sq^off]:
+    r=sq//8 if sg>0 else 7-sq//8;s+=sg*r*r*2
  return s if not side else -s
 def AB(bm,bk,wm,wk,side,d,a,b):
  global nodes;nodes+=1
@@ -55,12 +57,8 @@ def AB(bm,bk,wm,wk,side,d,a,b):
  if d<1 and not ms[0][1]:return EV(bm,bk,wm,wk,side)
  ms.sort(key=lambda mv:-(tt and mv[0]==tt[2] and MT or 0)-(mv[1].bit_count()+2*(mv[1]&(wk if not side else bk)).bit_count())*100-60*mv[2])
  nd=d-1 if d else 0;best=-MT-1;bmv=None
- for i,mv in enumerate(ms):
-  nb=A(bm,bk,wm,wk,side,mv)
-  if i and d>=3 and not mv[1] and not mv[2]:
-   v=-AB(*nb,1-side,nd,-a-1,-a)
-   if v>a:v=-AB(*nb,1-side,nd,-b,-a)
-  else:v=-AB(*nb,1-side,nd,-b,-a)
+ for mv in ms:
+  v=-AB(*A(bm,bk,wm,wk,side,mv),1-side,nd,-b,-a)
   if v>best:best=v;bmv=mv[0]
   if v>a:a=v
   if a>=b:break
