@@ -58,7 +58,7 @@ def AB(bm,bk,wm,wk,side,d,a,b):
  for i,mv in enumerate(ms):
   nb=A(bm,bk,wm,wk,side,mv)
   if i and d>=3 and not mv[1] and not mv[2]:
-   v=-AB(*nb,1-side,nd-1,-a-1,-a)
+   v=-AB(*nb,1-side,nd,-a-1,-a)
    if v>a:v=-AB(*nb,1-side,nd,-b,-a)
   else:v=-AB(*nb,1-side,nd,-b,-a)
   if v>best:best=v;bmv=mv[0]
